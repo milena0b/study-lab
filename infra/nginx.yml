@@ -1,0 +1,25 @@
+- name: Serve the study homepage
+  hosts: localhost
+  connection: local
+  become: true
+  tasks:
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+    - name: Publish HTML
+      ansible.builtin.copy:
+        src: index.html
+        dest: /var/www/html/index.html
+        mode: '0644'
+    - name: Enable nginx
+      ansible.builtin.service:
+        name: nginx
+        enabled: true
+        state: started
+    - name: Verify the page
+      ansible.builtin.uri:
+        url: http://127.0.0.1/
+        return_content: true
+      register: page
+      failed_when: page.status != 200 or 'Study Lab' not in page.content

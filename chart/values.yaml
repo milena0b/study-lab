@@ -1,0 +1,4 @@
+image: study:1
+replicas: 2
+dbInstances: 2
+storage: 1Gi

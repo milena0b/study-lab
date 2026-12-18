@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+.env
+*.pem
+*.key
+.terraform/
+*.tfstate*
+*.tfplan
+inventory.ini
+*.retry
+kubeconfig

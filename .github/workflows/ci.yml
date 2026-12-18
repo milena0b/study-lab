@@ -1,0 +1,45 @@
+name: Test and deploy
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: python -m unittest
+      - name: Check Docker runtime user
+        run: |
+          python - <<'PY'
+          import pathlib, re
+          lines = pathlib.Path('Dockerfile').read_text().splitlines()
+          users = [s.split()[-1] for s in lines if re.match(r'^\s*USER\s+', s, re.I)]
+          if not users or users[-1] != '10001':
+              raise SystemExit('Expected USER 10001')
+          PY
+      - run: docker build -t study:ci .
+      - name: Verify effective non-root UID
+        run: test "$(docker run --rm study:ci id -u)" = 10001
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event.repository.private
+    runs-on: [self-hosted, linux, study]
+    timeout-minutes: 10
+    concurrency: study-deploy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git push --force dokku@localhost:study HEAD:refs/heads/main
+      - run: curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:18082/health

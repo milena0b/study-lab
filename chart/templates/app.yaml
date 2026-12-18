@@ -1,0 +1,57 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: study-db
+spec:
+  instances: {{ .Values.dbInstances }}
+  bootstrap:
+    initdb:
+      database: study
+      owner: study
+  storage:
+    size: {{ .Values.storage }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: study
+spec:
+  replicas: {{ .Values.replicas }}
+  selector:
+    matchLabels: {app: study}
+  template:
+    metadata:
+      labels: {app: study}
+    spec:
+      containers:
+        - name: api
+          image: {{ .Values.image | quote }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet: {path: /, port: 8000}
+            timeoutSeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+          env:
+            - name: PGHOST
+              value: study-db-rw
+            - name: PGDATABASE
+              value: study
+            - name: PGUSER
+              value: study
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef: {name: study-db-app, key: password}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: study
+spec:
+  selector: {app: study}
+  ports:
+    - port: 80
+      targetPort: 8000

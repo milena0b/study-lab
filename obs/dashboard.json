@@ -1,0 +1,117 @@
+{
+  "title": "Study sessions",
+  "uid": "study",
+  "schemaVersion": 40,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Запросы",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "prom",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "study_requests_total"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Ошибки",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "prom",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "study_errors_total"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Среднее время ответа, с",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "prom",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(study_duration_seconds_sum[1m]) / rate(study_duration_seconds_count[1m])"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Активные запросы",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "prom",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "study_active"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Журнал запросов",
+      "type": "logs",
+      "datasource": {
+        "uid": "loki",
+        "type": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{service_name=\"study\"}"
+        }
+      ]
+    }
+  ]
+}
