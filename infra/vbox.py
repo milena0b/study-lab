@@ -41,7 +41,7 @@ def create():
     run(vbox, "createvm", "--name", name, "--ostype", "Ubuntu_64", "--basefolder", base, "--register")
     run(vbox, "clonemedium", "disk", image, disk, "--format", "VDI")
     run(vbox, "modifymedium", "disk", disk, "--resize", 20480)
-    run(vbox, "modifyvm", name, "--memory", 3072, "--cpus", 2, "--ioapic", "on",
+    run(vbox, "modifyvm", name, "--memory", 1536, "--cpus", 2, "--ioapic", "on",
         "--nic1", "nat", "--natpf1", "ssh,tcp,127.0.0.1,22242,,22",
         "--natpf1", "web,tcp,127.0.0.1,18080,,80",
         "--natpf1", "dokku,tcp,127.0.0.1,18082,,18082")
