@@ -12,11 +12,26 @@
         src: index.html
         dest: /var/www/html/index.html
         mode: '0644'
+    - name: Serve the homework alongside Dokku
+      ansible.builtin.copy:
+        dest: /etc/nginx/conf.d/study-home.conf
+        mode: '0644'
+        content: |
+          server {
+              listen 80;
+              server_name localhost 127.0.0.1;
+              root /var/www/html;
+              index index.html;
+          }
+      register: site
+    - name: Validate configuration
+      ansible.builtin.command: nginx -t
+      changed_when: false
     - name: Enable nginx
       ansible.builtin.service:
         name: nginx
         enabled: true
-        state: started
+        state: "{{ 'reloaded' if site.changed else 'started' }}"
     - name: Verify the page
       ansible.builtin.uri:
         url: http://127.0.0.1/

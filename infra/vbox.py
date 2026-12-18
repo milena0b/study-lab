@@ -65,7 +65,8 @@ def provision():
         raise SystemExit("SSH did not become ready")
     run(*ssh, "cloud-init status --wait")
     run("scp", "-P", "22242", *opts, "nginx.yml", "index.html", "../dokku.sh", host + ":")
-    run(*ssh, "sudo apt-get update && sudo apt-get install -y --no-install-recommends ansible-core && ansible-playbook nginx.yml")
+    run(*ssh, "command -v ansible-playbook || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ansible-core)")
+    run(*ssh, "ansible-playbook nginx.yml")
 
 
 if sys.argv[1] == "create":

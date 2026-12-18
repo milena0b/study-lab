@@ -10,7 +10,7 @@ sudo dokku ports:set study http:18082:8000
 sudo dokku git:set study deploy-branch main
 install -d -m 700 ~/.ssh
 ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519
-sudo dokku ssh-keys:add gh-runner < ~/.ssh/id_ed25519.pub
+cat ~/.ssh/id_ed25519.pub | sudo dokku ssh-keys:add gh-runner
 # Register the local VM's own public host key.
 awk '{print "localhost " $1 " " $2}' /etc/ssh/ssh_host_ed25519_key.pub >> ~/.ssh/known_hosts
 ssh dokku@localhost version
